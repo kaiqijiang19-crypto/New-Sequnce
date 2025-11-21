@@ -1,0 +1,1480 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>24节气知识游戏</title>
+    <style>
+        /* 基础样式 */
+        :root {
+            --primary-color: #8b5a2b;
+            --secondary-color: #e8d5b5;
+            --accent-color: #a86f32;
+            --text-color: #333;
+            --bg-color: #f9f3e9;
+            --spring-color: #e8f5e9;
+            --spring-border: #4caf50;
+            --summer-color: #e3f2fd;
+            --summer-border: #2196f3;
+            --autumn-color: #fff3e0;
+            --autumn-border: #ff9800;
+            --winter-color: #e0f7fa;
+            --winter-border: #00bcd4;
+            --event-color: #ffeb3b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding-bottom: 50px;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, var(--secondary-color) 0%, #fff 100%);
+            border-radius: 16px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 20px rgba(139, 90, 43, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.4) 0%, transparent 60%);
+            pointer-events: none;
+        }
+        
+        h1 {
+            font-size: 2.2em;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .subtitle {
+            font-size: 1.1em;
+            color: #a67c52;
+        }
+        
+        /* 导航和游戏区域 */
+        .game-nav {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .nav-btn {
+            padding: 12px 28px;
+            background-color: white;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            border-radius: 50px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            font-weight: bold;
+        }
+        
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(139, 90, 43, 0.3);
+        }
+        
+        .game-section {
+            background-color: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            display: none;
+        }
+        
+        .game-section.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        h2 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            position: relative;
+            display: inline-block;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        h2::after {
+            content: '';
+            display: block;
+            width: 60%;
+            height: 3px;
+            background: var(--accent-color);
+            margin: 8px auto 0;
+            border-radius: 2px;
+        }
+
+        /* 节气展示区域 */
+        .solar-terms-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .term-card {
+            border-radius: 16px;
+            padding: 18px;
+            transition: all 0.3s;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            background: #fff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        
+        .term-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+        }
+        
+        /* 季节配色 */
+        .spring { background: linear-gradient(to bottom right, #fff, var(--spring-color)); border-left: 6px solid var(--spring-border); }
+        .summer { background: linear-gradient(to bottom right, #fff, var(--summer-color)); border-left: 6px solid var(--summer-border); }
+        .autumn { background: linear-gradient(to bottom right, #fff, var(--autumn-color)); border-left: 6px solid var(--autumn-border); }
+        .winter { background: linear-gradient(to bottom right, #fff, var(--winter-color)); border-left: 6px solid var(--winter-border); }
+        
+        .term-name {
+            font-size: 1.4em;
+            color: var(--primary-color);
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .term-time {
+            font-size: 0.9em;
+            color: #888;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .term-desc {
+            font-size: 0.9em;
+            color: #555;
+            line-height: 1.5;
+        }
+
+        /* === 大富翁游戏样式 === */
+        .monopoly-wrapper {
+            position: relative;
+        }
+
+        .monopoly-controls {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background: #fff8f0;
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            border: 2px solid var(--secondary-color);
+            flex-wrap: wrap;
+            gap: 15px;
+            position: relative;
+            box-shadow: inset 0 0 20px rgba(232, 213, 181, 0.3);
+        }
+
+        .game-stat {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: var(--primary-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: white;
+            padding: 8px 16px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .stat-value {
+            font-size: 1.5em;
+            color: #e91e63;
+            font-family: monospace;
+        }
+
+        /* 连击特效 */
+        .combo-container {
+            position: absolute;
+            top: -12px;
+            right: 20px;
+            background: linear-gradient(45deg, #ff9800, #ff5722);
+            color: white;
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-weight: bold;
+            transform: scale(0);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 10px rgba(255, 87, 34, 0.4);
+            z-index: 5;
+            font-size: 0.9em;
+            letter-spacing: 1px;
+        }
+        
+        .combo-container.active {
+            transform: scale(1);
+        }
+
+        .dice-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .dice-btn {
+            background: linear-gradient(to bottom, var(--accent-color), #8b5a2b);
+            color: white;
+            border: none;
+            padding: 12px 35px;
+            border-radius: 12px;
+            font-size: 1.2em;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #5d3c1d;
+            transition: transform 0.1s;
+            font-weight: bold;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .dice-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #5d3c1d;
+        }
+
+        .dice-btn:disabled {
+            background: #ccc;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: translateY(4px);
+        }
+
+        .dice-display {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border: 4px solid var(--primary-color);
+            border-radius: 14px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2em;
+            font-weight: bold;
+            color: var(--primary-color);
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        .dice-rolling {
+            animation: shake 0.5s infinite;
+        }
+
+        @keyframes shake {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(15deg); }
+            50% { transform: rotate(0deg); }
+            75% { transform: rotate(-15deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        .monopoly-board {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+            gap: 12px;
+            padding: 20px;
+            background: #f0e1c5;
+            border-radius: 20px;
+            position: relative;
+            border: 8px solid #e8d5b5;
+        }
+
+        .board-cell {
+            aspect-ratio: 1;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 5px;
+            font-size: 0.9em;
+            position: relative;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05), inset 0 1px 0 rgba(255,255,255,0.5);
+            transition: transform 0.2s;
+            border: 1px solid rgba(0,0,0,0.05);
+            background-color: rgba(255,255,255,0.7);
+        }
+        
+        /* 连接线效果 */
+        .monopoly-board::before {
+            content: "START";
+            position: absolute;
+            top: 5px;
+            left: 10px;
+            font-size: 0.8em;
+            font-weight: bold;
+            color: #8b5a2b;
+            opacity: 0.5;
+        }
+
+        .board-cell.active {
+            transform: scale(1.05);
+            z-index: 2;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.8);
+            border: 2px solid #ff9800;
+            background-color: #fff;
+        }
+        
+        .board-cell.event-cell::after {
+            content: "🎁";
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            font-size: 1.4em;
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2));
+            animation: float 2s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        
+        .board-cell.event-cell {
+             border: 2px dashed #ff9800;
+             background-color: #fffde7;
+        }
+
+        .cell-number {
+            position: absolute;
+            top: 3px;
+            left: 5px;
+            font-size: 0.7em;
+            opacity: 0.6;
+            font-weight: bold;
+        }
+
+        .cell-icon {
+            font-size: 1.8em;
+            margin-bottom: 2px;
+        }
+
+        /* 玩家棋子 - 3D 风格 */
+        .player-token {
+            width: 40px;
+            height: 40px;
+            position: absolute;
+            z-index: 20;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -60%); /* 稍微向上偏移，产生站立感 */
+            filter: drop-shadow(0 5px 3px rgba(0,0,0,0.3));
+        }
+        
+        .token-body {
+            width: 100%;
+            height: 100%;
+            background-color: white;
+            border-radius: 50%;
+            border: 3px solid #fff;
+            box-shadow: inset 0 -3px 5px rgba(0,0,0,0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .token-base {
+            position: absolute;
+            bottom: -5px;
+            left: 10%;
+            width: 80%;
+            height: 10px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 50%;
+            z-index: -1;
+        }
+
+        /* 角色选择界面 */
+        .character-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .char-option {
+            background: white;
+            border: 2px solid #e8d5b5;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .char-option:hover, .char-option.selected {
+            border-color: var(--accent-color);
+            background: #fff8f0;
+            transform: translateY(-3px);
+        }
+        
+        .char-avatar {
+            font-size: 3em;
+            margin-bottom: 10px;
+            display: block;
+        }
+        
+        .char-name {
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        /* 问答弹窗样式 */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 24px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            transform: scale(0.9) translateY(20px);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal.show .modal-content {
+            transform: scale(1) translateY(0);
+        }
+        
+        /* 倒计时条 */
+        .timer-bar-container {
+            width: 100%;
+            height: 10px;
+            background-color: #f1f1f1;
+            border-radius: 5px;
+            margin-bottom: 25px;
+            overflow: hidden;
+            display: none;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .timer-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4caf50, #8bc34a);
+            width: 100%;
+            transition: width 0.1s linear;
+        }
+        
+        .timer-bar.warning { background: linear-gradient(90deg, #ff9800, #ffc107); }
+        .timer-bar.danger { background: linear-gradient(90deg, #f44336, #ff5722); }
+
+        /* 事件卡片样式 */
+        .event-card { text-align: center; padding: 10px; }
+        .event-icon { font-size: 4.5em; margin-bottom: 15px; display: block; animation: bounce 2s infinite; }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-15px);}
+            60% {transform: translateY(-7px);}
+        }
+        
+        .event-title { color: #a86f32; font-size: 1.8em; margin-bottom: 10px; font-weight: bold; }
+        .event-desc { font-size: 1.1em; color: #555; margin-bottom: 20px; }
+        .event-effect { background-color: #fff8f0; padding: 15px; border-radius: 12px; font-weight: bold; color: #e91e63; margin-bottom: 20px; border: 2px dashed #e8d5b5; }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 28px;
+            color: #ccc;
+            cursor: pointer;
+            line-height: 1;
+            z-index: 10;
+            transition: color 0.2s;
+        }
+        
+        .close-modal:hover { color: #333; }
+
+        /* 游戏区域样式复用与增强 */
+        .quiz-question {
+            font-size: 1.3em;
+            margin-bottom: 25px;
+            color: var(--primary-color);
+            font-weight: bold;
+            line-height: 1.4;
+        }
+        
+        .quiz-options { display: flex; flex-direction: column; gap: 15px; }
+        
+        .quiz-option {
+            padding: 16px 20px;
+            background-color: #fff;
+            border: 2px solid #f0f0f0;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1.1em;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+        }
+        
+        .quiz-option:hover {
+            border-color: var(--accent-color);
+            background-color: #fffbf5;
+            transform: translateX(5px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .quiz-feedback {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 14px;
+            text-align: center;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .correct { background-color: #e8f5e9; color: #2e7d32; border: 1px solid #c8e6c9; }
+        .incorrect { background-color: #ffebee; color: #c62828; border: 1px solid #ffcdd2; }
+        
+        .btn-primary {
+            display: block;
+            width: 100%;
+            margin-top: 25px;
+            padding: 16px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 1.2em;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(139, 90, 43, 0.3);
+            transition: all 0.3s;
+        }
+        
+        .btn-primary:hover {
+            background: #6d4c2f;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(139, 90, 43, 0.4);
+        }
+
+        .hidden { display: none !important; }
+
+        /* 分数和计时器 */
+        .score-container {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            font-size: 1.1em;
+            color: var(--primary-color);
+            background: #fff;
+            padding: 15px 25px;
+            border-radius: 50px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            font-weight: bold;
+        }
+
+        /* 结算界面样式 */
+        .result-card {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .result-badge {
+            width: 100px;
+            height: 100px;
+            background: #e91e63;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5em;
+            margin: 0 auto 20px;
+            box-shadow: 0 10px 20px rgba(233, 30, 99, 0.4);
+        }
+        
+        .final-score {
+            font-size: 3em;
+            color: var(--primary-color);
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #a67c52;
+            font-size: 0.9em;
+            margin-top: 40px;
+            border-top: 1px solid #eee;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            h1 { font-size: 1.8em; }
+            .container { padding: 10px; }
+            .nav-btn { padding: 10px 20px; font-size: 0.9em; flex: 1 0 30%; text-align: center; }
+            .monopoly-board {
+                grid-template-columns: repeat(4, 1fr); /* 手机端4列 */
+                gap: 8px;
+            }
+            .monopoly-controls {
+                padding: 15px;
+                gap: 10px;
+            }
+            .game-stat { font-size: 0.9em; padding: 5px 10px; }
+            .stat-value { font-size: 1.2em; }
+            .board-cell { font-size: 0.8em; }
+            .cell-icon { font-size: 1.5em; }
+            .player-token { width: 32px; height: 32px; }
+            .token-body { font-size: 18px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>24节气知识游戏</h1>
+            <p class="subtitle">探索中国传统节气文化，寓教于乐</p>
+        </header>
+        
+        <div class="game-nav">
+            <button class="nav-btn active" onclick="showSection('monopoly-game', this)">节气大富翁</button>
+            <button class="nav-btn" onclick="showSection('terms-info', this)">节气百科</button>
+            <button class="nav-btn" onclick="showSection('quiz-game', this)">挑战答题</button>
+        </div>
+        
+        <!-- 节气大富翁游戏区域 -->
+        <section id="monopoly-game" class="game-section active">
+            <h2>节气大富翁</h2>
+            <p style="text-align: center; margin-bottom: 15px; color: #666;">
+                掷骰子前进，回答节气问题赢取积分，目标：<span id="target-score">150</span>分！<br>
+                <span style="font-size: 0.9em; color: #e91e63;">✨ 提示：快速答题可获更高分数，连对有连击加成！</span>
+            </p>
+            
+            <!-- 角色选择 (游戏未开始时显示) -->
+            <div id="character-select-area" style="text-align: center; padding: 40px 0;">
+                <h3>请选择你的角色</h3>
+                <div class="character-grid" id="char-selection-grid">
+                    <!-- JS生成 -->
+                </div>
+                <button class="btn-primary" style="max-width: 200px; margin: 30px auto;" onclick="monopolyGame.startGame()">开始冒险</button>
+            </div>
+
+            <!-- 游戏主界面 (开始后显示) -->
+            <div id="monopoly-main-area" class="monopoly-wrapper hidden">
+                <div class="monopoly-controls">
+                    <!-- 连击显示 -->
+                    <div id="combo-badge" class="combo-container">
+                        连击 x<span id="combo-count">0</span> 🔥
+                    </div>
+
+                    <div class="game-stat">
+                        <span>得分</span>
+                        <span id="monopoly-score" class="stat-value">0</span>
+                    </div>
+                    <div class="dice-container">
+                        <button id="roll-dice-btn" class="dice-btn" onclick="monopolyGame.rollDice()">掷骰子</button>
+                        <div id="dice-display" class="dice-display">?</div>
+                    </div>
+                    <div class="game-stat">
+                        <span>位置</span>
+                        <span id="current-position-name" class="stat-value" style="font-size:1.1em">起点</span>
+                    </div>
+                </div>
+
+                <div class="monopoly-board" id="monopoly-board">
+                    <!-- 棋盘格子由JS生成 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 节气知识展示区域 -->
+        <section id="terms-info" class="game-section">
+            <h2>24节气百科</h2>
+            <p style="text-align: center; margin-bottom: 20px; color: #666;">点击卡片查看详细民俗与气候特征</p>
+            
+            <div class="solar-terms-container">
+                <!-- 这里将通过JavaScript动态生成24节气卡片 -->
+            </div>
+        </section>
+        
+        <!-- 知识问答游戏区域 -->
+        <section id="quiz-game" class="game-section">
+            <h2>快速问答挑战</h2>
+            <p style="text-align: center; margin-bottom: 20px; color: #666;">共20道题，每题5分，满分100分。挑战你的节气知识极限！</p>
+            
+            <div class="score-container">
+                <div>当前得分: <span id="quiz-score" style="color:#e91e63; font-size:1.2em;">0</span></div>
+                <div>进度: <span id="quiz-question-count">1/20</span></div>
+            </div>
+            
+            <div id="quiz-content">
+                <div class="quiz-question" id="quiz-question-text">加载中...</div>
+                <div class="quiz-options" id="quiz-options-container"></div>
+                <div class="quiz-feedback hidden" id="quiz-feedback"></div>
+                <button class="btn-primary hidden" id="quiz-next-btn">下一题</button>
+            </div>
+
+            <!-- 结算界面 -->
+            <div id="quiz-result-screen" class="hidden">
+                <div class="result-card">
+                    <div class="result-badge" id="result-emoji">🏆</div>
+                    <h3 id="result-title" style="font-size: 2em; color: #8b5a2b; margin-bottom: 10px;">称号</h3>
+                    <div class="final-score" id="result-score">0</div>
+                    <p id="result-msg" style="color: #666; margin-bottom: 30px;">评语</p>
+                    <button class="btn-primary" onclick="initQuiz()">重新挑战</button>
+                </div>
+            </div>
+        </section>
+        
+        <footer>
+            <p>了解中国传统文化，感受四季变化的魅力</p>
+        </footer>
+    </div>
+
+    <!-- 通用模态框 (用于节气详情和游戏中答题) -->
+    <div id="common-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <div id="modal-body">
+                <!-- 动态内容 -->
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 24节气数据
+        const solarTerms = [
+            { name: '立春', time: '2月3-5日', description: '春季开始，万物复苏' },
+            { name: '雨水', time: '2月18-20日', description: '降雨开始，雨量渐增' },
+            { name: '惊蛰', time: '3月5-7日', description: '春雷乍动，惊醒冬眠动物' },
+            { name: '春分', time: '3月20-22日', description: '昼夜平分，春季九十天的中分点' },
+            { name: '清明', time: '4月4-6日', description: '天气晴朗，草木繁茂' },
+            { name: '谷雨', time: '4月19-21日', description: '雨水增多，有利谷类生长' },
+            { name: '立夏', time: '5月5-7日', description: '夏季开始，万物旺盛' },
+            { name: '小满', time: '5月20-22日', description: '麦类等夏熟作物籽粒开始饱满' },
+            { name: '芒种', time: '6月5-7日', description: '麦类等有芒作物成熟' },
+            { name: '夏至', time: '6月21-22日', description: '炎热的夏天来临，白昼最长' },
+            { name: '小暑', time: '7月6-8日', description: '气候开始炎热' },
+            { name: '大暑', time: '7月22-24日', description: '一年中最热的时候' },
+            { name: '立秋', time: '8月7-9日', description: '秋季开始' },
+            { name: '处暑', time: '8月22-24日', description: '炎热的暑天结束' },
+            { name: '白露', time: '9月7-9日', description: '天气转凉，露水凝结' },
+            { name: '秋分', time: '9月22-24日', description: '昼夜平分' },
+            { name: '寒露', time: '10月8-9日', description: '露水已寒，将要结冰' },
+            { name: '霜降', time: '10月23-24日', description: '天气渐冷，开始有霜' },
+            { name: '立冬', time: '11月7-8日', description: '冬季开始' },
+            { name: '小雪', time: '11月22-23日', description: '开始下雪' },
+            { name: '大雪', time: '12月6-8日', description: '降雪量增多，地面可能积雪' },
+            { name: '冬至', time: '12月21-23日', description: '寒冷的冬天来临，白昼最短' },
+            { name: '小寒', time: '1月5-7日', description: '气候开始寒冷' },
+            { name: '大寒', time: '1月20-21日', description: '一年中最冷的时候' }
+        ];
+        
+        // 预设题库 (扩展)
+        const quizDatabase = [
+            { term: '立春', question: '立春通常在每年的什么时候？', options: ['1月1日', '2月3-5日', '3月1日', '4月5日'], correct: 1, explanation: '立春通常在每年的2月3-5日之间，标志着春季的开始。' },
+            { term: '秋分', question: '哪个节气时昼夜平分？', options: ['立春', '夏至', '秋分', '冬至'], correct: 2, explanation: '秋分和春分都是昼夜平分的节气，但此处指的是秋季的秋分。' },
+            { term: '大暑', question: '一年中最热的节气是？', options: ['小暑', '大暑', '夏至', '立秋'], correct: 1, explanation: '大暑是一年中最热的节气，通常在7月22-24日之间。' },
+            { term: '清明', question: '清明节气有哪些习俗？', options: ['吃月饼', '扫墓祭祖', '赛龙舟', '吃汤圆'], correct: 1, explanation: '清明节是传统的扫墓祭祖节日，也是二十四节气之一。' },
+            { term: '立冬', question: '哪个节气标志着冬季的开始？', options: ['立冬', '小雪', '冬至', '大寒'], correct: 0, explanation: '立冬标志着冬季的开始，通常在每年的11月7-8日之间。' },
+            { term: '春分', question: '二十四节气中，哪些节气与昼夜长短变化有关？', options: ['立春、立夏', '春分、夏至、秋分、冬至', '清明、端午', '雨水、谷雨'], correct: 1, explanation: '春分、夏至、秋分、冬至这四个节气直接反映了太阳直射点的移动，影响昼夜长短。' },
+            { term: '小满', question: '小满节气的含义是什么？', options: ['雨水增多', '天气转冷', '麦类等作物籽粒开始饱满', '树叶开始飘落'], correct: 2, explanation: '小满表示麦类等夏熟作物的籽粒开始饱满，但还未成熟。' },
+            { term: '小雪', question: '哪个节气后，我国北方地区可能开始降雪？', options: ['立秋', '寒露', '霜降', '小雪'], correct: 3, explanation: '小雪节气标志着开始下雪，通常在每年的11月22-23日之间。' },
+            { term: '惊蛰', question: '惊蛰节气的特点是什么？', options: ['春雷乍动，惊醒冬眠动物', '天气炎热，暴雨增多', '树叶变黄', '滴水成冰'], correct: 0, explanation: '惊蛰时分，春雷始鸣，惊醒蛰伏于地下冬眠的昆虫。' },
+            { term: '冬至', question: '“冬至吃饺子”是哪个地区的习俗？', options: ['南方', '北方', '东部', '西部'], correct: 1, explanation: '冬至吃饺子是中国北方的传统习俗，南方则多吃汤圆。' },
+            { term: '夏至', question: '夏至这一天有什么特点？', options: ['白昼最长', '黑夜最长', '昼夜平分', '不冷不热'], correct: 0, explanation: '夏至是北半球一年中白昼最长、黑夜最短的一天。' },
+            { term: '大寒', question: '大寒节气通常在哪个节日附近？', options: ['春节', '端午', '中秋', '国庆'], correct: 0, explanation: '大寒是二十四节气中最后一个，通常在春节前夕。' },
+            { term: '谷雨', question: '“谷雨”的含义是？', options: ['下雨种谷', '雨生百谷', '谷子下雨', '收集雨水'], correct: 1, explanation: '谷雨意为“雨生百谷”，此时降水明显增加，利于谷物生长。' },
+            { term: '白露', question: '白露节气标志着什么？', options: ['夏季开始', '天气转凉', '冬天到了', '开始下雪'], correct: 1, explanation: '白露是反映自然界气温变化的重要节令，天气渐转凉。' },
+            { term: '芒种', question: '芒种时节适合做什么？', options: ['赏雪', '收麦种稻', '打猎', '滑冰'], correct: 1, explanation: '芒种是农业忙种的节气，预示着要开始收割有芒的麦子，种植水稻。' },
+            { term: '处暑', question: '“处暑”中的“处”字是什么意思？', options: ['处理', '居住', '终止、躲藏', '到处'], correct: 2, explanation: '处暑的“处”意为“止”，表示炎热的暑天结束。' },
+            { term: '寒露', question: '寒露与白露相比，气温如何？', options: ['更高', '更低', '一样', '无法比较'], correct: 1, explanation: '寒露时气温比白露更低，露水已寒，将要结冰。' },
+            { term: '霜降', question: '霜降节气适合吃什么养生？', options: ['冰淇淋', '柿子', '西瓜', '绿豆汤'], correct: 1, explanation: '民间有“霜降吃柿子”的习俗，认为可以御寒保暖。' },
+            { term: '雨水', question: '雨水节气代表什么？', options: ['一直下雨', '降雨开始，雨量增多', '洪水爆发', '停止下雨'], correct: 1, explanation: '雨水节气表示降雨开始，雨量渐增。' },
+            { term: '通用', question: '二十四节气起源于哪个国家？', options: ['中国', '印度', '埃及', '希腊'], correct: 0, explanation: '二十四节气起源于中国黄河流域。' }
+        ];
+        
+        // 辅助函数：获取季节对应的CSS类
+        function getSeasonClass(index) {
+            if (index >= 0 && index < 6) return 'spring';
+            if (index >= 6 && index < 12) return 'summer';
+            if (index >= 12 && index < 18) return 'autumn';
+            return 'winter';
+        }
+
+        // === 大富翁游戏逻辑 ===
+        const monopolyGame = {
+            position: 0, // 当前位置 0-23
+            score: 0,
+            targetScore: 150,
+            isMoving: false,
+            lastRoll: 0,
+            combo: 0,
+            eventIndices: [5, 11, 17, 23], 
+            timerInterval: null,
+            timeLeft: 15,
+            maxTime: 15,
+            character: null, // 玩家选择的角色
+            characters: [
+                { id: 'farmer', name: '勤劳农夫', avatar: '👨‍🌾' },
+                { id: 'panda', name: '功夫熊猫', avatar: '🐼' },
+                { id: 'rabbit', name: '玉兔', avatar: '🐇' },
+                { id: 'girl', name: '春丽', avatar: '👧' }
+            ],
+            
+            init: function() {
+                this.renderCharacterSelection();
+            },
+            
+            renderCharacterSelection: function() {
+                const grid = document.getElementById('char-selection-grid');
+                grid.innerHTML = '';
+                this.characters.forEach(char => {
+                    const div = document.createElement('div');
+                    div.className = 'char-option';
+                    div.innerHTML = `<span class="char-avatar">${char.avatar}</span><div class="char-name">${char.name}</div>`;
+                    div.onclick = () => {
+                        document.querySelectorAll('.char-option').forEach(el => el.classList.remove('selected'));
+                        div.classList.add('selected');
+                        this.character = char;
+                    };
+                    grid.appendChild(div);
+                });
+                // 默认选第一个
+                if(!this.character) {
+                     grid.children[0].classList.add('selected');
+                     this.character = this.characters[0];
+                }
+            },
+            
+            startGame: function() {
+                if (!this.character) {
+                    alert('请先选择一个角色！');
+                    return;
+                }
+                document.getElementById('character-select-area').classList.add('hidden');
+                document.getElementById('monopoly-main-area').classList.remove('hidden');
+                this.renderBoard();
+                this.updateUI();
+            },
+
+            renderBoard: function() {
+                const boardEl = document.getElementById('monopoly-board');
+                boardEl.innerHTML = '';
+                
+                solarTerms.forEach((term, index) => {
+                    const cell = document.createElement('div');
+                    const seasonClass = getSeasonClass(index);
+                    let classes = `board-cell ${seasonClass}`;
+                    
+                    if (this.eventIndices.includes(index)) {
+                        classes += ' event-cell';
+                    }
+                    
+                    cell.className = classes;
+                    cell.id = `cell-${index}`;
+                    
+                    let icon = '🌱';
+                    if (seasonClass === 'summer') icon = '☀️';
+                    if (seasonClass === 'autumn') icon = '🍂';
+                    if (seasonClass === 'winter') icon = '❄️';
+                    
+                    cell.innerHTML = `
+                        <span class="cell-number">${index + 1}</span>
+                        <div class="cell-icon">${icon}</div>
+                        <div>${term.name}</div>
+                    `;
+                    
+                    // 添加玩家角色棋子
+                    if (index === 0) {
+                        const token = document.createElement('div');
+                        token.id = 'player-token';
+                        token.className = 'player-token';
+                        token.innerHTML = `
+                            <div class="token-body">
+                                ${this.character.avatar}
+                            </div>
+                            <div class="token-base"></div>
+                        `;
+                        cell.appendChild(token);
+                    }
+                    
+                    boardEl.appendChild(cell);
+                });
+            },
+            
+            rollDice: function() {
+                if (this.isMoving) return;
+                this.isMoving = true;
+                
+                const diceBtn = document.getElementById('roll-dice-btn');
+                const diceDisplay = document.getElementById('dice-display');
+                diceBtn.disabled = true;
+                diceDisplay.classList.add('dice-rolling');
+                
+                let rollCount = 0;
+                const interval = setInterval(() => {
+                    diceDisplay.textContent = Math.floor(Math.random() * 6) + 1;
+                    rollCount++;
+                    if (rollCount > 10) {
+                        clearInterval(interval);
+                        const finalRoll = Math.floor(Math.random() * 6) + 1;
+                        this.lastRoll = finalRoll;
+                        diceDisplay.textContent = finalRoll;
+                        diceDisplay.classList.remove('dice-rolling');
+                        this.movePlayer(finalRoll);
+                    }
+                }, 100);
+            },
+            
+            movePlayer: function(steps) {
+                let stepsLeft = steps;
+                
+                const stepInterval = setInterval(() => {
+                    if (stepsLeft > 0) {
+                        const token = document.getElementById('player-token');
+                        this.position = (this.position + 1) % 24;
+                        stepsLeft--;
+                        
+                        const nextCell = document.getElementById(`cell-${this.position}`);
+                        if (token && nextCell) {
+                             nextCell.appendChild(token);
+                        }
+                    } else {
+                        clearInterval(stepInterval);
+                        this.isMoving = false;
+                        document.getElementById('roll-dice-btn').disabled = false;
+                        this.handleLanding();
+                    }
+                    this.updateUI();
+                }, 300);
+            },
+            
+            updateTokenPosition: function() {
+                const token = document.getElementById('player-token');
+                const cell = document.getElementById(`cell-${this.position}`);
+                if (token && cell) {
+                    cell.appendChild(token);
+                }
+            },
+            
+            handleLanding: function() {
+                if (this.lastRoll === 6 || this.eventIndices.includes(this.position)) {
+                    setTimeout(() => {
+                        this.triggerRandomEvent();
+                    }, 500);
+                } else {
+                    const term = solarTerms[this.position];
+                    const questionObj = this.generateQuestion(term);
+                    setTimeout(() => {
+                        this.showQuestionModal(questionObj);
+                    }, 500);
+                }
+            },
+            
+            triggerRandomEvent: function() {
+                const events = [
+                    { type: 'SCORE', val: 30, title: '风调雨顺', desc: '今年气候宜人，庄稼大丰收！', icon: '🌾', effectText: '积分 +30' },
+                    { type: 'SCORE', val: -10, title: '遭遇虫害', desc: '田间出现害虫，需要花费精力治理。', icon: '🐛', effectText: '积分 -10' },
+                    { type: 'SCORE', val: 20, title: '瑞雪兆丰年', desc: '冬雪覆盖大地，预示着来年的好收成。', icon: '❄️', effectText: '积分 +20' },
+                    { type: 'MOVE', val: 3, title: '顺风而行', desc: '借着东风，你快速前进了几步。', icon: '🍃', effectText: '前进 3 格' },
+                    { type: 'MOVE', val: -2, title: '道路泥泞', desc: '道路难行，你不得不退回去绕路。', icon: '🌧️', effectText: '后退 2 格' },
+                    { type: 'QUIZ', title: '智者挑战', desc: '路遇一位老农，答对问题获双倍连击！', icon: '👴', effectText: '进入挑战' },
+                    { type: 'COMBO_PROTECT', title: '先贤庇佑', desc: '获得一次连击保护，即使答错也不会清零。', icon: '🛡️', effectText: '连击保护生效' }
+                ];
+                
+                const evt = events[Math.floor(Math.random() * events.length)];
+                const modalBody = document.getElementById('modal-body');
+                
+                modalBody.innerHTML = `
+                    <div class="event-card">
+                        <div class="event-icon">${evt.icon}</div>
+                        <div class="event-title">${evt.title}</div>
+                        <div class="event-desc">${evt.desc}</div>
+                        <div class="event-effect">${evt.effectText}</div>
+                        <button class="btn-primary" onclick="monopolyGame.applyEvent('${evt.type}', ${evt.val})">确定</button>
+                    </div>
+                `;
+                
+                if (evt.type === 'QUIZ') {
+                    const btn = modalBody.querySelector('button');
+                    btn.onclick = () => {
+                        const term = solarTerms[this.position];
+                        const q = this.generateQuestion(term);
+                        q.isBonus = true;
+                        this.showQuestionModal(q);
+                    };
+                }
+                
+                openModal();
+            },
+            
+            applyEvent: function(type, val) {
+                if (type === 'SCORE') {
+                    this.score += val;
+                    if(this.score < 0) this.score = 0;
+                    closeModal();
+                } else if (type === 'MOVE') {
+                    this.position = (this.position + val + 24) % 24;
+                    this.updateTokenPosition();
+                    closeModal();
+                } else if (type === 'COMBO_PROTECT') {
+                    this.score += 5; 
+                    alert('获得祝福！积分+5');
+                    closeModal();
+                }
+                this.updateUI();
+                this.checkWin();
+            },
+            
+            generateQuestion: function(term) {
+                // 优先从题库找
+                const existingQs = quizDatabase.filter(q => q.term === term.name || q.term === '通用');
+                if (existingQs.length > 0) {
+                    return existingQs[Math.floor(Math.random() * existingQs.length)];
+                }
+                // 兜底逻辑
+                return {
+                    question: `关于【${term.name}】的描述，正确的是？`,
+                    options: [
+                        term.description, 
+                        '这是夏季的最后一个节气',
+                        '这个节气通常在1月1日',
+                        '这天应该吃饺子'
+                    ],
+                    correct: 0,
+                    explanation: `${term.name}：${term.description}`
+                };
+            },
+            
+            showQuestionModal: function(q) {
+                const modalBody = document.getElementById('modal-body');
+                
+                const indices = [0, 1, 2, 3];
+                for (let i = indices.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [indices[i], indices[j]] = [indices[j], indices[i]];
+                }
+                
+                let optionsHtml = '';
+                const bonusText = q.isBonus ? '<span style="color:#e91e63; font-size:0.8em;">(双倍奖励题!)</span>' : '';
+                
+                indices.forEach(idx => {
+                    optionsHtml += `<div class="quiz-option" onclick="monopolyGame.checkAnswer(${idx}, ${q.correct}, '${q.explanation}', ${q.isBonus})">${q.options[idx]}</div>`;
+                });
+
+                modalBody.innerHTML = `
+                    <h3 style="text-align:center; margin-bottom:10px; color:#8b5a2b;">
+                        到达：${solarTerms[this.position].name} ${bonusText}
+                    </h3>
+                    <div class="timer-bar-container" style="display:block">
+                        <div id="quiz-timer-bar" class="timer-bar"></div>
+                    </div>
+                    
+                    <div class="quiz-question">${q.question}</div>
+                    <div class="quiz-options">${optionsHtml}</div>
+                    <div id="monopoly-feedback" class="quiz-feedback hidden"></div>
+                    <button id="monopoly-close-btn" class="btn-primary hidden" onclick="closeModal()">继续游戏</button>
+                `;
+                
+                openModal();
+                this.startTimer();
+            },
+            
+            startTimer: function() {
+                if (this.timerInterval) clearInterval(this.timerInterval);
+                this.timeLeft = this.maxTime;
+                const bar = document.getElementById('quiz-timer-bar');
+                
+                this.timerInterval = setInterval(() => {
+                    this.timeLeft -= 0.1;
+                    const percentage = (this.timeLeft / this.maxTime) * 100;
+                    
+                    if (bar) {
+                        bar.style.width = `${percentage}%`;
+                        if (percentage < 50) bar.classList.add('warning');
+                        if (percentage < 20) bar.classList.add('danger');
+                    }
+                    
+                    if (this.timeLeft <= 0) {
+                        this.checkAnswer(-1, 0, '时间到！答题超时。', false);
+                    }
+                }, 100);
+            },
+            
+            stopTimer: function() {
+                if (this.timerInterval) {
+                    clearInterval(this.timerInterval);
+                    this.timerInterval = null;
+                }
+            },
+            
+            checkAnswer: function(selectedIdx, correctIdx, explanation, isBonus) {
+                if (document.querySelector('#monopoly-feedback:not(.hidden)')) return;
+                
+                this.stopTimer();
+                
+                const feedback = document.getElementById('monopoly-feedback');
+                const closeBtn = document.getElementById('monopoly-close-btn');
+                const isCorrect = selectedIdx === correctIdx;
+                
+                let points = 0;
+                
+                if (isCorrect) {
+                    const basePoints = 10;
+                    const timeBonus = Math.floor(this.timeLeft);
+                    this.combo++;
+                    const comboBonus = Math.min(this.combo * 5, 25);
+                    
+                    points = basePoints + timeBonus + comboBonus;
+                    if (isBonus) points *= 2;
+                    
+                    this.score += points;
+                    
+                    feedback.innerHTML = `
+                        <div style="font-size:1.2em">回答正确！</div>
+                        <div style="font-size:0.9em; margin-top:5px; color:#2e7d32;">
+                            基础 +${basePoints} | 速度 +${timeBonus} | 连击x${this.combo} (+${comboBonus})
+                        </div>
+                        <div style="font-size:1.4em; color:#e91e63; margin-top:5px;">总计 +${points}</div>
+                        <div style="margin-top:10px; font-size:0.9em; color:#666;">${explanation}</div>
+                    `;
+                    feedback.className = 'quiz-feedback correct';
+                    
+                    this.animateCombo();
+                } else {
+                    this.combo = 0;
+                    feedback.innerHTML = `<div>回答错误。</div><div style="margin-top:5px; font-size:0.95em;">${explanation}</div>`;
+                    feedback.className = 'quiz-feedback incorrect';
+                }
+                
+                feedback.classList.remove('hidden');
+                closeBtn.classList.remove('hidden');
+                
+                this.updateUI();
+                this.checkWin();
+            },
+            
+            animateCombo: function() {
+                const badge = document.getElementById('combo-badge');
+                if (this.combo > 1) {
+                    badge.classList.add('active');
+                    badge.style.transform = 'scale(1.2)';
+                    setTimeout(() => badge.style.transform = 'scale(1)', 200);
+                } else {
+                    badge.classList.remove('active');
+                }
+            },
+            
+            checkWin: function() {
+                if (this.score >= this.targetScore) {
+                    setTimeout(() => {
+                        alert(`🎉 恭喜！你达到了${this.targetScore}分，成为节气大师！`);
+                        this.score = 0;
+                        this.position = 0;
+                        this.combo = 0;
+                        // 不重置角色，继续玩
+                        this.startGame(); 
+                    }, 1000);
+                }
+            },
+            
+            updateUI: function() {
+                document.getElementById('monopoly-score').textContent = this.score;
+                document.getElementById('current-position-name').textContent = solarTerms[this.position].name;
+                
+                const comboCount = document.getElementById('combo-count');
+                comboCount.textContent = this.combo;
+                const comboBadge = document.getElementById('combo-badge');
+                if (this.combo > 1) {
+                    comboBadge.classList.add('active');
+                } else {
+                    comboBadge.classList.remove('active');
+                }
+            }
+        };
+
+        // === 通用 UI 逻辑 ===
+        function showSection(sectionId, btn) {
+            document.querySelectorAll('.game-section').forEach(section => {
+                section.classList.remove('active');
+                setTimeout(() => {
+                   if(!section.classList.contains('active')) section.style.display = 'none';
+                }, 300);
+            });
+            
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            if(btn) btn.classList.add('active');
+            
+            const target = document.getElementById(sectionId);
+            target.style.display = 'block';
+            void target.offsetWidth; 
+            target.classList.add('active');
+            
+            if (sectionId === 'quiz-game') {
+                initQuiz();
+            }
+        }
+
+        // 模态框控制
+        function openModal() { document.getElementById('common-modal').classList.add('show'); }
+        function closeModal() {
+            monopolyGame.stopTimer();
+            document.getElementById('common-modal').classList.remove('show');
+        }
+        
+        document.getElementById('common-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'common-modal') {
+                const closeBtn = document.getElementById('monopoly-close-btn');
+                const eventBtn = document.querySelector('.event-card button'); 
+                if (eventBtn) return;
+                if (!document.getElementById('monopoly-feedback')) {
+                    closeModal();
+                } else if (closeBtn && !closeBtn.classList.contains('hidden')) {
+                    closeModal();
+                }
+            }
+        });
+
+        function generateSolarTermsCards() {
+            const container = document.querySelector('.solar-terms-container');
+            solarTerms.forEach((term, index) => {
+                const card = document.createElement('div');
+                const seasonClass = getSeasonClass(index);
+                card.className = `term-card ${seasonClass}`;
+                card.innerHTML = `
+                    <div class="term-name">${term.name}</div>
+                    <div class="term-time">${term.time}</div>
+                    <div class="term-desc">${term.description}</div>
+                `;
+                card.addEventListener('click', () => {
+                    showTermDetails(term);
+                });
+                container.appendChild(card);
+            });
+        }
+        
+        function showTermDetails(term) {
+            const modalBody = document.getElementById('modal-body');
+            modalBody.innerHTML = `
+                <h3 style="color: #8b5a2b; margin-bottom: 15px; font-size: 1.5em;">${term.name}</h3>
+                <p style="margin-bottom: 10px;"><strong>时间：</strong>${term.time}</p>
+                <p style="margin-bottom: 10px;"><strong>含义：</strong>${term.description}</p>
+            `;
+            openModal();
+        }
+
+        // === 挑战问答游戏逻辑 (新版：满20题结算) ===
+        let currentQuizIndex = 0;
+        let quizScore = 0;
+        const MAX_QUESTIONS = 20;
+        const POINTS_PER_QUESTION = 5;
+        let currentQuizQuestions = []; // 随机选出的20道题
+        
+        function initQuiz() {
+            currentQuizIndex = 0;
+            quizScore = 0;
+            document.getElementById('quiz-score').textContent = 0;
+            document.getElementById('quiz-content').classList.remove('hidden');
+            document.getElementById('quiz-result-screen').classList.add('hidden');
+            
+            // 随机打乱并选取20道题，不足则循环使用
+            currentQuizQuestions = [];
+            const shuffled = [...quizDatabase].sort(() => 0.5 - Math.random());
+            while(currentQuizQuestions.length < MAX_QUESTIONS) {
+                currentQuizQuestions.push(...shuffled);
+            }
+            currentQuizQuestions = currentQuizQuestions.slice(0, MAX_QUESTIONS);
+            
+            showQuizQuestion();
+        }
+        
+        function showQuizQuestion() {
+            if (currentQuizIndex >= MAX_QUESTIONS) {
+                showQuizResult();
+                return;
+            }
+            
+            const q = currentQuizQuestions[currentQuizIndex];
+            document.getElementById('quiz-question-count').textContent = `${currentQuizIndex + 1}/${MAX_QUESTIONS}`;
+            document.getElementById('quiz-question-text').textContent = q.question;
+            
+            const optionsContainer = document.getElementById('quiz-options-container');
+            optionsContainer.innerHTML = '';
+            
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('div');
+                btn.className = 'quiz-option';
+                btn.textContent = opt;
+                btn.onclick = () => handleQuizAnswer(btn, idx, q.correct, q.explanation);
+                optionsContainer.appendChild(btn);
+            });
+            
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+        }
+        
+        function handleQuizAnswer(el, index, correct, explanation) {
+            if (document.querySelector('#quiz-game .quiz-option[style*="background"]')) return; 
+            
+            const feedback = document.getElementById('quiz-feedback');
+            const isCorrect = index === correct;
+            
+            // 高亮正确和错误选项
+            const options = document.querySelectorAll('#quiz-game .quiz-option');
+            options[correct].style.backgroundColor = '#e8f5e9';
+            options[correct].style.borderColor = '#4caf50';
+            
+            if (isCorrect) {
+                quizScore += POINTS_PER_QUESTION;
+                feedback.className = 'quiz-feedback correct';
+                feedback.textContent = '回答正确！';
+            } else {
+                el.style.backgroundColor = '#ffebee';
+                el.style.borderColor = '#f44336';
+                feedback.className = 'quiz-feedback incorrect';
+                feedback.innerHTML = `<div>回答错误。</div><div style="margin-top:8px; font-size:0.9em">${explanation}</div>`;
+            }
+            
+            document.getElementById('quiz-score').textContent = quizScore;
+            feedback.classList.remove('hidden');
+            
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.textContent = (currentQuizIndex === MAX_QUESTIONS - 1) ? '查看结果' : '下一题';
+            nextBtn.classList.remove('hidden');
+        }
+        
+        function showQuizResult() {
+            document.getElementById('quiz-content').classList.add('hidden');
+            const screen = document.getElementById('quiz-result-screen');
+            screen.classList.remove('hidden');
+            
+            const finalScore = quizScore;
+            document.getElementById('result-score').textContent = finalScore;
+            
+            let title = '';
+            let msg = '';
+            let emoji = '';
+            
+            if (finalScore === 100) {
+                title = '传说级节气宗师';
+                msg = '太强了！你对二十四节气了如指掌，简直是行走的百科全书！';
+                emoji = '👑';
+            } else if (finalScore >= 80) {
+                title = '节气大师';
+                msg = '优秀的成绩！你对传统文化有着深厚的了解。';
+                emoji = '🎓';
+            } else if (finalScore >= 60) {
+                title = '节气学徒';
+                msg = '及格啦！继续加油，二十四节气还有很多奥秘等你探索。';
+                emoji = '📚';
+            } else {
+                title = '节气初学者';
+                msg = '万事开头难，去节气百科学习一下再来挑战吧！';
+                emoji = '🌱';
+            }
+            
+            document.getElementById('result-title').textContent = title;
+            document.getElementById('result-msg').textContent = msg;
+            document.getElementById('result-emoji').textContent = emoji;
+        }
+        
+        document.getElementById('quiz-next-btn').addEventListener('click', () => {
+            currentQuizIndex++;
+            showQuizQuestion();
+        });
+
+        // 初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            generateSolarTermsCards();
+            monopolyGame.init();
+        });
+    </script>
+</body>
+</html>
